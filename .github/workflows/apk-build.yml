@@ -33,6 +33,30 @@ jobs:
           npx cap add android
           npx cap copy android
 
+      - name: Apply custom app icon to Android mipmap folders
+        run: |
+          ICON_FILE=""
+          if [ -f "icon.png" ]; then
+            ICON_FILE="icon.png"
+          elif [ -f "1797463255294.png" ]; then
+            ICON_FILE="1797463255294.png"
+          else
+            ICON_FILE=$(ls *.png 2>/dev/null | head -n 1)
+          fi
+
+          if [ -n "$ICON_FILE" ] && [ -f "$ICON_FILE" ]; then
+            echo "Using icon file: $ICON_FILE"
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                cp "$ICON_FILE" "$dir/ic_launcher.png"
+                cp "$ICON_FILE" "$dir/ic_launcher_round.png"
+                cp "$ICON_FILE" "$dir/ic_launcher_foreground.png"
+              fi
+            done
+          else
+            echo "No PNG icon file found in repo root."
+          fi
+
       - name: Build Debug APK
         run: |
           cd android

@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Loan Reminder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --card: #ffffff;
+      --tx: #1d1d1b;
+      --mut: #6b6b66;
+      --bd: #e2e0d8;
+      --ac: #0f6e56;
+      --ac-tx: #ffffff;
+      --red: #c0392b;
+      --amb: #b7791f;
+      --grn: #2f855a;
+      --box: #efede6;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #161615;
+        --card: #222220;
+        --tx: #f0efe9;
+        --mut: #a3a29a;
+        --bd: #38372f;
+        --ac: #3fb995;
+        --ac-tx: #0d1f19;
+        --red: #ff7b6b;
+        --amb: #e6b04b;
+        --grn: #5cc58d;
+        --box: #2b2b28;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #161615;
+      --card: #222220;
+      --tx: #f0efe9;
+      --mut: #a3a29a;
+      --bd: #38372f;
+      --ac: #3fb995;
+      --ac-tx: #0d1f19;
+      --red: #ff7b6b;
+      --amb: #e6b04b;
+      --grn: #5cc58d;
+      --box: #2b2b28;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 12px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0;
+    }
+
+    .sum {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sum div {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .sum b {
+      display: block;
+      font-size: 20px;
+    }
+
+    .sum span {
+      font-size: 12px;
+      color: var(--mut);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--mut);
+      margin: 8px 0 3px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--tx);
+      font: inherit;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      border: 1px solid var(--bd);
+      background: var(--card);
+      color: var(--tx);
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button.p {
+      background: var(--ac);
+      color: var(--ac-tx);
+      border-color: var(--ac);
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      font-weight: 700;
+    }
+
+    button.sec {
+      background: var(--box);
+      font-weight: 600;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .nm {
+      font-weight: 700;
+      font-size: 17px;
+    }
+
+    .amt {
+      font-weight: 700;
+      font-size: 17px;
+      text-align: right;
+    }
+
+    .m {
+      font-size: 13px;
+      color: var(--mut);
+      margin-top: 4px;
+    }
+
+    .m b {
+      color: var(--tx);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1px solid currentColor;
+      margin-top: 6px;
+      margin-right: 4px;
+    }
+
+    .red { color: var(--red); }
+    .amb { color: var(--amb); }
+    .grn { color: var(--grn); }
+
+    .bar {
+      height: 8px;
+      background: var(--bd);
+      border-radius: 99px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--ac);
+    }
+
+    .acts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .acts a {
+      text-decoration: none;
+      font-size: 14px;
+      border: 1px solid var(--bd);
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--tx);
+      background: var(--card);
+    }
+
+    .banner {
+      background: var(--card);
+      border: 1px solid var(--red);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .info-box {
+      background: var(--box);
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      border: 1px solid var(--bd);
+      margin-top: 8px;
+      display: block;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .tabs button {
+      flex: 1;
+      font-weight: 600;
+    }
+
+    .tabs .on {
+      background: var(--ac);
+      color: var(--ac-tx);
+      border-color: var(--ac);
+    }
+
+    .sch {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      border-top: 1px solid var(--bd);
+    }
+
+    .sch .d {
+      font-size: 14px;
+    }
+
+    .sch .d small {
+      display: block;
+      color: var(--mut);
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .kv span {
+      color: var(--mut);
+      font-size: 12px;
+      display: block;
+    }
+
+    #det, #prt {
+      display: none;
+    }
+
+    #prt table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    #prt th, #prt td {
+      border: 1px solid var(--bd);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    @media print {
+      :root {
+        --bg: #ffffff;
+        --card: #ffffff;
+        --tx: #000000;
+        --mut: #444444;
+        --bd: #999999;
+        --grn: #000000;
+        --red: #000000;
+      }
+      #home, #det, .noprint {
+        display: none !important;
+      }
+      #prt {
+        display: block !important;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+</head>
+<body>
+  <main>
+    <div id="home">
+      <div class="hdr">
+        <h1>💰 Loan Reminder</h1>
+        <button onclick="toggleTheme()" id="themeBtn" type="button">🌓 Theme</button>
+      </div>
+
+      <div id="banner"></div>
+
+      <div class="sum">
+        <div>
+          <b id="sTot">₹0</b>
+          <span>Total Pending Balance</span>
+        </div>
+        <div>
+          <b id="sOver">0</b>
+          <span>Overdue Loans</span>
+        </div>
+      </div>
+
+      <details class="card" id="formBox" open>
+        <summary style="font-weight:700;cursor:pointer" id="formTitle">➕ Add New Loan</summary>
+
+        <div class="info-box">
+          <div style="font-weight:700;margin-bottom:4px">📷 Scan Loan Details Photo (Auto-Calculate)</div>
+          <div class="m" style="margin-top:0">
+            Upload a loan details screenshot/photo. Dates, amounts, tenure, interest, and monthly schedule will be calculated automatically.
+          </div>
+          <input id="f_photo" type="file" accept="image/*" style="margin-top:8px" onchange="handlePhotoUpload(this)" />
+          <div id="ocr_status" class="m"></div>
+          <img id="f_preview" class="preview-img" alt="Uploaded loan screenshot preview" style="display:none" />
+          <div id="ocr_preview_box" style="display:none;margin-top:8px">
+            <label for="ocr_raw_text">Detected / Editable Loan Text (Click Auto-Fill to apply)</label>
+            <textarea id="ocr_raw_text" rows="4" placeholder="Extracted text appears here, or paste/edit loan details..."></textarea>
+            <button type="button" class="sec" style="margin-top:6px;width:100%" onclick="applyExtractedDetails()">
+              ⚡ Auto-Fill & Calculate Schedule
+            </button>
+          </div>
+        </div>
+
+        <label for="f_name">Borrower / Lender Name *</label>
+        <input id="f_name" placeholder="Enter name" />
+
+        <label for="f_mob">Mobile Number</label>
+        <input id="f_mob" type="tel" inputmode="numeric" placeholder="98xxxxxxxx" />
+
+        <div class="row">
+          <div>
+            <label for="f_amt">Loan / Given Amount (₹) *</label>
+            <input id="f_amt" type="number" inputmode="numeric" min="1" placeholder="125000" oninput="calc()" />
+          </div>
+          <div>
+            <label for="f_src">Funding Source</label>
+            <select id="f_src">
+              <option value="Bank / App Loan">Bank / App Loan</option>
+              <option value="Personal / Hand Loan">Personal / Hand Loan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="f_given">Disbursement / Given Date</label>
+            <input id="f_given" type="date" onchange="calc()" />
+          </div>
+          <div>
+            <label for="f_mat">Maturity / End Date (Optional)</label>
+            <input id="f_mat" type="date" onchange="calcFromDates()" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="f_due">First / Next Due Date *</label>
+            <input id="f_due" type="date" onchange="calc()" />
+          </div>
+          <div>
+            <label for="f_ten">Total Months *</label>
+            <input id="f_ten" type="number" inputmode="numeric" min="1" placeholder="35" oninput="calc()" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="f_mon">Monthly Installment (₹) *</label>
+            <input id="f_mon" type="number" inputmode="numeric" min="1" placeholder="4940" oninput="calc()" />
+          </div>
+          <div>
+            <label for="f_paid_cnt">Already Paid Months</label>
+            <input id="f_paid_cnt" type="number" inputmode="numeric" min="0" placeholder="0" oninput="calc()" />
+          </div>
+        </div>
+
+        <div class="info-box" id="f_calc"></div>
+
+        <label for="f_note">Note (Optional)</label>
+        <input id="f_note" placeholder="e.g., Loan ID, interest info, reference" />
+
+        <button class="p" type="button" id="saveBtn" onclick="saveLoan()">Save Loan</button>
+        <button class="sec" type="button" id="cancelEditBtn" style="display:none;width:100%;margin-top:6px" onclick="cancelEdit()">
+          Cancel Edit
+        </button>
+      </details>
+
+      <div class="tabs">
+        <button id="t1" class="on" type="button" onclick="tab('open')">Active / Pending</button>
+        <button id="t2" type="button" onclick="tab('paid')">Completed</button>
+      </div>
+
+      <div id="list"></div>
+    </div>
+
+    <div id="det"></div>
+    <div id="prt"></div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'loan_reminder_v2_en';
+    const LEGACY_KEY = 'kadan_v1';
+    let items = [];
+    let view = 'open';
+    let pendDeleteId = null;
+    let currentDetailId = null;
+    let editingId = null;
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY) || '[]';
+        items = JSON.parse(raw);
+        if (!Array.isArray(items)) items = [];
+      } catch (e) {
+        items = [];
+      }
+
+      items.forEach((x) => {
+        x.ten = Math.max(1, parseInt(x.ten || 1, 10));
+        x.mon = parseFloat(x.mon || (x.amt ? x.amt / x.ten : 0)) || 0;
+        x.amt = parseFloat(x.amt || (x.mon * x.ten)) || 0;
+        x.src = x.src || 'Bank / App Loan';
+        if (!Array.isArray(x.pays) || x.pays.length !== x.ten) {
+          const oldPays = Array.isArray(x.pays) ? x.pays.slice(0, x.ten) : [];
+          x.pays = [];
+          for (let i = 0; i < x.ten; i++) {
+            x.pays.push(oldPays[i] || '');
+          }
+        }
+      });
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {}
+    }
+
+    function today() {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function dd(s) {
+      return new Date(s + 'T00:00:00');
+    }
+
+    function isValidDateStr(s) {
+      return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(dd(s).getTime());
+    }
+
+    function fmt(s) {
+      if (!s || s === '1' || !isValidDateStr(s)) return s && s !== '1' ? String(s) : '';
+      const d = dd(s);
+      return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+    }
+
+    function iso(d) {
+      const m = d.getMonth() + 1;
+      const day = d.getDate();
+      return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+    }
+
+    function addM(s, n) {
+      if (!isValidDateStr(s)) return iso(today());
+      const d = dd(s);
+      const day = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + n);
+      const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(day, last));
+      return iso(d);
+    }
+
+    function addD(s, n) {
+      if (!isValidDateStr(s)) return iso(today());
+      const d = dd(s);
+      d.setDate(d.getDate() + n);
+      return iso(d);
+    }
+
+    function diffMonthsApprox(startStr, endStr) {
+      if (!isValidDateStr(startStr) || !isValidDateStr(endStr)) return 0;
+      const s = dd(startStr);
+      const e = dd(endStr);
+      let months = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth());
+      if (e.getDate() - s.getDate() >= 15) months += 1;
+      return Math.max(1, months);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"]/g, (c) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;'
+      }[c]));
+    }
+
+    function inr(n) {
+      return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+    }
+
+    function f(id) {
+      return items.find((i) => i.id == id);
+    }
+
+    function pc(x) {
+      return x.pays.filter(Boolean).length;
+    }
+
+    function ni(x) {
+      return x.pays.indexOf('');
+    }
+
+    function done(x) {
+      return ni(x) < 0;
+    }
+
+    function nextDue(x) {
+      return addM(x.due, ni(x));
+    }
+
+    function lastDue(x) {
+      return addM(x.due, x.ten - 1);
+    }
+
+    function bal(x) {
+      return x.mon * (x.ten - pc(x));
+    }
+
+    function st(dstr) {
+      const d = Math.round((dd(dstr) - today()) / 864e5);
+      if (d < 0) return ['red', Math.abs(d) + ' days overdue', d];
+      if (d === 0) return ['amb', 'Due today', d];
+      if (d <= 3) return ['amb', 'Due in ' + d + ' days', d];
+      return ['grn', d + ' days left', d];
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const cur = root.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('loan_theme_pref', next); } catch (e) {}
+    }
+
+    function initTheme() {
+      try {
+        const pref = localStorage.getItem('loan_theme_pref');
+        if (pref === 'dark' || pref === 'light') {
+          document.documentElement.setAttribute('data-theme', pref);
+        }
+      } catch (e) {}
+    }
+
+    function calcFromDates() {
+      const g = $('f_given').value;
+      const m = $('f_mat').value;
+      if (isValidDateStr(g) && isValidDateStr(m) && dd(m) > dd(g)) {
+        const months = diffMonthsApprox(g, m);
+        $('f_ten').value = months;
+        if (!isValidDateStr($('f_due').value)) {
+          $('f_due').value = addM(g, 1);
+        }
+      }
+      calc();
+    }
+
+    function calc() {
+      const amt = parseFloat($('f_amt').value) || 0;
+      const ten = parseInt($('f_ten').value, 10) || 0;
+      const mon = parseFloat($('f_mon').value) || 0;
+      const due = $('f_due').value;
+      const paidCnt = Math.max(0, Math.min(ten || 0, parseInt($('f_paid_cnt').value, 10) || 0));
+
+      if (!ten && !mon && !amt) {
+        $('f_calc').innerHTML = '<b>Quick Calculator:</b> Enter Loan Amount, Months, and Monthly EMI to see total payable, interest, and schedule.';
+        return;
+      }
+
+      const totalPayable = ten * mon;
+      const totalInterest = amt > 0 && totalPayable > 0 ? totalPayable - amt : null;
+      const remMonths = Math.max(0, ten - paidCnt);
+      const remBal = remMonths * mon;
+      const firstDueStr = isValidDateStr(due) ? fmt(due) : '-';
+      const finalDueStr = isValidDateStr(due) && ten > 0 ? fmt(addM(due, ten - 1)) : '-';
+      const nextDueStr = isValidDateStr(due) && ten > 0 ? fmt(addM(due, Math.min(paidCnt, ten - 1))) : '-';
+
+      $('f_calc').innerHTML =
+        '<div><b>Schedule & Interest Calculation</b></div>' +
+        '<div class="m">Total Payable: <b>' + inr(totalPayable) + '</b> (' + ten + ' × ' + inr(mon) + ')' +
+        (totalInterest !== null ? ' · Est. Interest: <b>' + inr(totalInterest) + '</b>' : '') + '</div>' +
+        '<div class="m">Paid Months: <b>' + paidCnt + '/' + ten + '</b> · Remaining Months: <b>' + remMonths + '</b> · Remaining Balance: <b>' + inr(remBal) + '</b></div>' +
+        '<div class="m">First Due: <b>' + firstDueStr + '</b> · Next Due: <b>' + nextDueStr + '</b> · Final Due: <b>' + finalDueStr + '</b></div>';
+    }
+
+    function parseMonthNameDate(str) {
+      const months = {
+        jan: 0, january: 0,
+        feb: 1, february: 1,
+        mar: 2, march: 2,
+        apr: 3, april: 3,
+        may: 4,
+        jun: 5, june: 5,
+        jul: 6, july: 6,
+        aug: 7, august: 7,
+        sep: 8, sept: 8, september: 8,
+        oct: 9, october: 9,
+        nov: 10, november: 10,
+        dec: 11, december: 11
+      };
+      const m = str.trim().match(/^(\d{1,2})\s+([A-Za-z]+)(?:,?\s+(\d{4}))?$/);
+      if (!m) return null;
+      const day = parseInt(m[1], 10);
+      const monIdx = months[m[2].toLowerCase()];
+      if (monIdx === undefined || day < 1 || day > 31) return null;
+      const year = m[3] ? parseInt(m[3], 10) : today().getFullYear();
+      const d = new Date(year, monIdx, day);
+      return iso(d);
+    }
+
+    function parseNumericDate(str) {
+      const m = str.trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (!m) return null;
+      const day = parseInt(m[1], 10);
+      const mon = parseInt(m[2], 10) - 1;
+      let yr = parseInt(m[3], 10);
+      if (yr < 100) yr += 2000;
+      if (mon < 0 || mon > 11 || day < 1 || day > 31) return null;
+      return iso(new Date(yr, mon, day));
+    }
+
+    function extractAllDates(text) {
+      const found = [];
+      const namedMatches = text.match(/\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*(?:,?\s+\d{4})?\b/gi) || [];
+      namedMatches.forEach((raw) => {
+        const parsed = parseMonthNameDate(raw);
+        if (parsed) found.push({ raw, iso: parsed });
+      });
+
+      const numMatches = text.match(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/g) || [];
+      numMatches.forEach((raw) => {
+        const parsed = parseNumericDate(raw);
+        if (parsed) found.push({ raw, iso: parsed });
+      });
+
+      return found;
+    }
+
+    function parseRupeeAmounts(text) {
+      const amounts = [];
+      const regex = /(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:,\d{2,3})+|\d{4,7})(?:\.\d{1,2})?/gi;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        const num = parseFloat(match[1].replace(/,/g, ''));
+        if (!Number.isNaN(num) && num >= 100) {
+          amounts.push({ value: num, context: text.slice(Math.max(0, match.index - 25), match.index + match[0].length + 25).toLowerCase() });
+        }
+      }
+      return amounts;
+    }
+
+    function applyExtractedDetails() {
+      const text = ($('ocr_raw_text').value || '').trim();
+      if (!text) {
+        $('ocr_status').innerHTML = '<span class="red">No text available to parse.</span>';
+        return;
+      }
+
+      const lower = text.toLowerCase();
+      const dates = extractAllDates(text);
+      const amounts = parseRupeeAmounts(text);
+
+      let disbDate = '';
+      let matDate = '';
+      let dueDate = '';
+      let loanAmt = 0;
+      let emiAmt = 0;
+      let outstandingAmt = 0;
+
+      dates.forEach((item) => {
+        const idx = lower.indexOf(item.raw.toLowerCase());
+        const ctx = idx >= 0 ? lower.slice(Math.max(0, idx - 25), idx + item.raw.length + 10) : '';
+        if (ctx.includes('disburs') || ctx.includes('given') || ctx.includes('start')) {
+          if (!disbDate) disbDate = item.iso;
+        } else if (ctx.includes('matur') || ctx.includes('end') || ctx.includes('closure')) {
+          if (!matDate) matDate = item.iso;
+        } else if (ctx.includes('due')) {
+          if (!dueDate) dueDate = item.iso;
+        }
+      });
+
+      const sortedDates = dates.map((d) => d.iso).sort();
+      if (!disbDate && sortedDates.length >= 2) disbDate = sortedDates[0];
+      if (!matDate && sortedDates.length >= 2) matDate = sortedDates[sortedDates.length - 1];
+      if (!dueDate && sortedDates.length >= 1) {
+        dueDate = sortedDates.find((d) => d >= iso(today())) || sortedDates[sortedDates.length - 1];
+      }
+
+      amounts.forEach((a) => {
+        if (a.context.includes('loan amount') || a.context.includes('principal') || a.context.includes('sanction')) {
+          if (!loanAmt) loanAmt = a.value;
+        } else if (a.context.includes('outstanding') || a.context.includes('balance')) {
+          if (!outstandingAmt) outstandingAmt = a.value;
+        } else if (a.context.includes('emi') || a.context.includes('installment') || a.context.includes('od amount') || a.context.includes('due')) {
+          if (!emiAmt) emiAmt = a.value;
+        }
+      });
+
+      if (!loanAmt && amounts.length > 0) {
+        loanAmt = Math.max(...amounts.map((a) => a.value));
+      }
+      if (!emiAmt && amounts.length > 1) {
+        const candidates = amounts.map((a) => a.value).filter((v) => v !== loanAmt && v !== outstandingAmt);
+        if (candidates.length > 0) emiAmt = candidates[0];
+      }
+
+      let tenureMonths = parseInt($('f_ten').value, 10) || 0;
+      if (isValidDateStr(disbDate) && isValidDateStr(matDate) && dd(matDate) > dd(disbDate)) {
+        tenureMonths = diffMonthsApprox(disbDate, matDate);
+      }
+
+      let paidMonths = 0;
+      if (isValidDateStr(disbDate) && tenureMonths > 0) {
+        const elapsed = diffMonthsApprox(disbDate, iso(today()));
+        if (outstandingAmt > 0 && emiAmt > 0) {
+          const estRem = Math.round(outstandingAmt / emiAmt);
+          paidMonths = Math.max(0, Math.min(tenureMonths, tenureMonths - estRem));
+        } else {
+          paidMonths = Math.max(0, Math.min(tenureMonths, elapsed - 1));
+        }
+      }
+
+      if (disbDate) $('f_given').value = disbDate;
+      if (matDate) $('f_mat').value = matDate;
+      if (dueDate) $('f_due').value = dueDate;
+      if (loanAmt) $('f_amt').value = loanAmt;
+      if (emiAmt) $('f_mon').value = emiAmt;
+      if (tenureMonths > 0) $('f_ten').value = tenureMonths;
+      $('f_paid_cnt').value = paidMonths;
+
+      const loanIdMatch = text.match(/(?:loan\s*id|account\s*no|ref(?:erence)?\s*no)[:\s#-]*([A-Za-z0-9]+)/i);
+      if (loanIdMatch && !$('f_note').value.trim()) {
+        $('f_note').value = 'Loan ID: ' + loanIdMatch[1];
+      }
+
+      calc();
+      $('ocr_status').innerHTML =
+        '<span class="grn"><b>Auto-calculated!</b></span> Extracted dates & amounts applied to the form. Please review and tap <b>Save Loan</b>.';
+    }
+
+    async function handlePhotoUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        $('f_preview').src = e.target.result;
+        $('f_preview').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+
+      $('ocr_preview_box').style.display = 'block';
+      $('ocr_status').innerHTML = '<span class="amb">Scanning image for dates, amounts, and EMI details...</span>';
+
+      if (typeof Tesseract === 'undefined') {
+        $('ocr_status').innerHTML =
+          '<span class="amb">Offline / OCR script not loaded.</span> Paste or type the loan details text below and tap <b>Auto-Fill & Calculate Schedule</b>.';
+        return;
+      }
+
+      try {
+        const result = await Tesseract.recognize(file, 'eng');
+        const extracted = (result && result.data && result.data.text) ? result.data.text.trim() : '';
+        $('ocr_raw_text').value = extracted;
+        if (extracted) {
+          applyExtractedDetails();
+        } else {
+          $('ocr_status').innerHTML = '<span class="amb">No clear text detected. Enter details manually or paste text below.</span>';
+        }
+      } catch (err) {
+        $('ocr_status').innerHTML =
+          '<span class="amb">OCR unavailable offline.</span> Paste or enter details below and tap <b>Auto-Fill & Calculate Schedule</b>.';
+      }
+    }
+
+    function saveLoan() {
+      const name = $('f_name').value.trim();
+      const mob = $('f_mob').value.replace(/\D/g, '');
+      const amt = parseFloat($('f_amt').value) || 0;
+      const src = $('f_src').value;
+      const given = $('f_given').value || iso(today());
+      const mat = $('f_mat').value;
+      const due = $('f_due').value;
+      let ten = Math.floor(parseFloat($('f_ten').value) || 0);
+      const mon = parseFloat($('f_mon').value) || 0;
+      const paidCnt = Math.max(0, parseInt($('f_paid_cnt').value, 10) || 0);
+      const note = $('f_note').value.trim();
+
+      if (!ten && isValidDateStr(given) && isValidDateStr(mat) && dd(mat) > dd(given)) {
+        ten = diffMonthsApprox(given, mat);
+      }
+
+      if (!name || !amt || !due || !ten || !mon) {
+        $('banner').innerHTML =
+          '<div class="banner"><b class="red">Missing required fields:</b> Please enter Name, Loan Amount, First/Next Due Date, Total Months, and Monthly Installment.</div>';
+        return;
+      }
+
+      $('banner').innerHTML = '';
+
+      if (editingId !== null) {
+        const existing = f(editingId);
+        if (existing) {
+          const newPays = [];
+          for (let i = 0; i < ten; i++) {
+            newPays.push(existing.pays[i] || '');
+          }
+          existing.name = name;
+          existing.mob = mob;
+          existing.amt = amt;
+          existing.src = src;
+          existing.given = given;
+          existing.mat = mat;
+          existing.due = due;
+          existing.ten = ten;
+          existing.mon = mon;
+          existing.pays = newPays;
+          existing.note = note;
+        }
+        editingId = null;
+        $('formTitle').textContent = '➕ Add New Loan';
+        $('saveBtn').textContent = 'Save Loan';
+        $('cancelEditBtn').style.display = 'none';
+      } else {
+        const pays = [];
+        for (let i = 0; i < ten; i++) {
+          pays.push(i < paidCnt ? '1' : '');
+        }
+        items.push({
+          id: Date.now(),
+          name,
+          mob,
+          amt,
+          src,
+          given,
+          mat,
+          due,
+          ten,
+          mon,
+          pays,
+          note,
+          reminded: ''
+        });
+      }
+
+      save();
+      clearForm();
+      render();
+    }
+
+    function clearForm() {
+      ['f_name', 'f_mob', 'f_amt', 'f_given', 'f_mat', 'f_due', 'f_ten', 'f_mon', 'f_paid_cnt', 'f_note', 'f_photo', 'ocr_raw_text'].forEach((id) => {
+        if ($(id)) $(id).value = '';
+      });
+      $('f_preview').style.display = 'none';
+      $('ocr_preview_box').style.display = 'none';
+      $('ocr_status').innerHTML = '';
+      calc();
+    }
+
+    function startEdit(id) {
+      const x = f(id);
+      if (!x) return;
+      editingId = x.id;
+      show('home');
+      $('formBox').open = true;
+      $('formTitle').textContent = '✏️ Edit Loan – ' + x.name;
+      $('saveBtn').textContent = 'Update Loan';
+      $('cancelEditBtn').style.display = 'block';
+
+      $('f_name').value = x.name;
+      $('f_mob').value = x.mob || '';
+      $('f_amt').value = x.amt || '';
+      $('f_src').value = x.src || 'Bank / App Loan';
+      $('f_given').value = x.given || '';
+      $('f_mat').value = x.mat || '';
+      $('f_due').value = x.due || '';
+      $('f_ten').value = x.ten || '';
+      $('f_mon').value = x.mon || '';
+      $('f_paid_cnt').value = pc(x);
+      $('f_note').value = x.note || '';
+      calc();
+      window.scrollTo(0, 0);
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      $('formTitle').textContent = '➕ Add New Loan';
+      $('saveBtn').textContent = 'Save Loan';
+      $('cancelEditBtn').style.display = 'none';
+      clearForm();
+      if (currentDetailId !== null) {
+        openD(currentDetailId);
+      }
+    }
+
+    function tab(v) {
+      view = v;
+      $('t1').className = v === 'open' ? 'on' : '';
+      $('t2').className = v === 'paid' ? 'on' : '';
+      render();
+    }
+
+    function show(w) {
+      $('home').style.display = w === 'home' ? 'block' : 'none';
+      $('det').style.display = w === 'det' ? 'block' : 'none';
+      $('prt').style.display = w === 'prt' ? 'block' : 'none';
+      window.scrollTo(0, 0);
+    }
+
+    function openD(id) {
+      currentDetailId = id;
+      pendDeleteId = null;
+      renderDet();
+      show('det');
+    }
+
+    function back() {
+      currentDetailId = null;
+      render();
+      show('home');
+    }
+
+    function togglePay(id, idx) {
+      const x = f(id);
+      if (!x) return;
+      x.pays[idx] = x.pays[idx] ? '' : iso(today());
+      save();
+      renderDet();
+    }
+
+    function markReminded(id) {
+      const x = f(id);
+      if (!x) return;
+      x.reminded = iso(today());
+      save();
+      renderDet();
+    }
+
+    function delLoan(id) {
+      if (pendDeleteId === id) {
+        items = items.filter((i) => i.id != id);
+        pendDeleteId = null;
+        save();
+        back();
+      } else {
+        pendDeleteId = id;
+        renderDet();
+      }
+    }
+
+    function openPdf(id) {
+      currentDetailId = id;
+      renderPrt();
+      show('prt');
+    }
+
+    function sentLog(id) {
+      setTimeout(() => {
+        const x = f(id);
+        if (x) {
+          x.reminded = iso(today());
+          save();
+          render();
+        }
+      }, 600);
+    }
+
+    function needsReminder(x) {
+      if (done(x)) return false;
+      const nd = nextDue(x);
+      const days = st(nd)[2];
+      return days <= 2 && (!x.reminded || x.reminded < addD(nd, -2));
+    }
+
+    function reminderMsg(x) {
+      const nd = nextDue(x);
+      const d = st(nd)[2];
+      const p = inr(x.mon);
+      if (d < 0) {
+        return 'Hello ' + x.name + ', your monthly installment of ' + p + ' due on ' + fmt(nd) + ' is overdue by ' + Math.abs(d) + ' days. Please pay at your earliest convenience.';
+      }
+      if (d === 0) {
+        return 'Hello ' + x.name + ', friendly reminder that your monthly installment of ' + p + ' is due today (' + fmt(nd) + ').';
+      }
+      return 'Hello ' + x.name + ', friendly reminder that your monthly installment of ' + p + ' is due on ' + fmt(nd) + ' (in ' + d + ' days).';
+    }
+
+    function summaryMsg(x) {
+      const paidMonths = pc(x);
+      const remMonths = x.ten - paidMonths;
+      return (
+        'Hello ' + x.name + ',\n' +
+        'Loan Summary:\n' +
+        'Total Tenure: ' + x.ten + ' months\n' +
+        'Paid: ' + paidMonths + ' months (' + inr(paidMonths * x.mon) + ')\n' +
+        'Remaining: ' + remMonths + ' months (' + inr(bal(x)) + ')\n' +
+        'Monthly EMI: ' + inr(x.mon) +
+        (done(x) ? '\nStatus: Fully Paid. Thank you!' : '\nNext Due Date: ' + fmt(nextDue(x)))
+      );
+    }
+
+    function alertBox() {
+      const dueList = items.filter(needsReminder);
+      if (!dueList.length) return '';
+      return (
+        '<div class="banner"><b>📨 Reminders to Send (' + dueList.length + ')</b>' +
+        dueList.map((x) => {
+          const s = st(nextDue(x));
+          const msg = encodeURIComponent(reminderMsg(x));
+          return (
+            '<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)">' +
+            '<b>' + esc(x.name) + '</b> · ' + inr(x.mon) + ' · <span class="' + s[0] + '">' + s[1] + '</span>' +
+            '<div class="acts">' +
+            (x.mob
+              ? '<a href="https://wa.me/91' + x.mob + '?text=' + msg + '" onclick="sentLog(' + x.id + ')">💬 WhatsApp</a>' +
+                '<a href="sms:' + x.mob + '?body=' + msg + '" onclick="sentLog(' + x.id + ')">✉️ SMS</a>'
+              : '<span class="m">No mobile number</span>') +
+            '<button type="button" onclick="openD(' + x.id + ')">Details</button>' +
+            '</div></div>'
+          );
+        }).join('') +
+        '</div>'
+      );
+    }
+
+    function render() {
+      let tot = 0;
+      let over = 0;
+      items.forEach((x) => {
+        if (!done(x)) {
+          tot += bal(x);
+          if (st(nextDue(x))[2] < 0) over++;
+        }
+      });
+
+      $('sTot').textContent = inr(tot);
+      $('sOver').textContent = over;
+      $('banner').innerHTML = alertBox();
+
+      const arr = items
+        .filter((i) => (view === 'open' ? !done(i) : done(i)))
+        .sort((a, b) => (done(a) ? 0 : dd(nextDue(a)) - dd(nextDue(b))));
+
+      $('list').innerHTML = arr.length
+        ? arr.map(card).join('')
+        : '<div class="card m">No records in this tab yet.</div>';
+    }
+
+    function card(x) {
+      const isDone = done(x);
+      const s = isDone ? null : st(nextDue(x));
+      const paidMonths = pc(x);
+      const pct = Math.round((paidMonths / x.ten) * 100);
+
+      return (
+        '<div class="card">' +
+        '<div class="top">' +
+        '<div><div class="nm">' + esc(x.name) + '</div><div class="m">' + (x.mob ? esc(x.mob) : 'No number') + ' · ' + esc(x.src) + '</div></div>' +
+        '<div class="amt">' + inr(x.mon) + '<div class="m">per month</div></div>' +
+        '</div>' +
+        '<div class="m">Paid <b>' + paidMonths + '/' + x.ten + '</b> months · Remaining <b>' + inr(bal(x)) + '</b></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        (isDone
+          ? '<span class="tag grn">Fully Paid</span>'
+          : '<div class="m">Next Due: <b>' + fmt(nextDue(x)) + '</b></div><span class="tag ' + s[0] + '">' + s[1] + '</span>') +
+        '<div class="acts">' +
+        '<button type="button" onclick="openD(' + x.id + ')" style="background:var(--ac);color:var(--ac-tx);border-color:var(--ac);font-weight:600">📂 Details</button>' +
+        '<button type="button" onclick="startEdit(' + x.id + ')">✏️ Edit</button>' +
+        '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderDet() {
+      const x = f(currentDetailId);
+      if (!x) {
+        back();
+        return;
+      }
+
+      const isDone = done(x);
+      const paidMonths = pc(x);
+      const remMonths = x.ten - paidMonths;
+      const totalPayable = x.mon * x.ten;
+      const estInterest = totalPayable - x.amt;
+      const pct = Math.round((paidMonths / x.ten) * 100);
+      const remMsgEnc = encodeURIComponent(reminderMsg(x));
+      const sumMsgEnc = encodeURIComponent(summaryMsg(x));
+
+      const html =
+        '<div class="top noprint" style="align-items:center">' +
+        '<button type="button" onclick="back()">⬅️ Back</button>' +
+        '<button type="button" class="sec" onclick="startEdit(' + x.id + ')">✏️ Edit Loan</button>' +
+        '</div>' +
+        '<div class="card" style="margin-top:10px">' +
+        '<div class="top">' +
+        '<div><div class="nm" style="font-size:20px">' + esc(x.name) + '</div><div class="m">' + (x.mob ? esc(x.mob) : 'No number') + '</div></div>' +
+        (isDone ? '<span class="tag grn">Completed</span>' : '') +
+        '</div>' +
+        '<div class="kv">' +
+        '<div><span>Loan / Given Amount</span><b>' + inr(x.amt) + '</b></div>' +
+        '<div><span>Source</span><b>' + esc(x.src) + '</b></div>' +
+        '<div><span>Given Date</span><b>' + fmt(x.given) + '</b></div>' +
+        '<div><span>Monthly EMI</span><b>' + inr(x.mon) + '</b></div>' +
+        '<div><span>Total Payable</span><b>' + inr(totalPayable) + '</b></div>' +
+        '<div><span>Total Interest</span><b>' + inr(estInterest) + '</b></div>' +
+        '<div><span>Total Months</span><b>' + x.ten + ' months</b></div>' +
+        '<div><span>Paid</span><b>' + paidMonths + ' mos (' + inr(x.mon * paidMonths) + ')</b></div>' +
+        '<div><span>Remaining</span><b>' + remMonths + ' mos (' + inr(bal(x)) + ')</b></div>' +
+        '<div><span>First Due Date</span><b>' + fmt(x.due) + '</b></div>' +
+        '<div><span>Final Due Date</span><b>' + fmt(lastDue(x)) + '</b></div>' +
+        '<div><span>Last Reminded</span><b>' + (x.reminded ? fmt(x.reminded) : 'Not yet') + '</b></div>' +
+        '</div>' +
+        (x.note ? '<div class="m">📝 ' + esc(x.note) + '</div>' : '') +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '</div>' +
+        '<div class="card"><b>Month-by-Month Schedule</b>' +
+        x.pays.map((p, i) => {
+          const ds = addM(x.due, i);
+          const s = p ? null : st(ds);
+          return (
+            '<div class="sch">' +
+            '<div class="d"><b>Month ' + (i + 1) + '</b> · ' + fmt(ds) + ' · ' + inr(x.mon) +
+            '<small>' +
+            (p
+              ? '<span class="grn">✔ Paid' + (p !== '1' ? ' (' + fmt(p) + ')' : '') + '</span>'
+              : '<span class="' + s[0] + '">' + s[1] + '</span>') +
+            '</small></div>' +
+            '<button type="button" onclick="togglePay(' + x.id + ',' + i + ')"' +
+            (p ? '' : ' style="background:var(--ac);color:var(--ac-tx);border-color:var(--ac);font-weight:600"') + '>' +
+            (p ? '↩️ Undo' : '💵 Paid') +
+            '</button>' +
+            '</div>'
+          );
+        }).join('') +
+        '</div>' +
+        '<div class="acts noprint">' +
+        (x.mob
+          ? '<a href="tel:' + x.mob + '">📞 Call</a>' +
+            '<a href="https://wa.me/91' + x.mob + '?text=' + remMsgEnc + '">💬 Reminder</a>' +
+            '<a href="https://wa.me/91' + x.mob + '?text=' + sumMsgEnc + '">💬 Summary</a>'
+          : '') +
+        '<button type="button" onclick="markReminded(' + x.id + ')">✅ Mark Reminded</button>' +
+        '<button type="button" onclick="openPdf(' + x.id + ')">📄 PDF</button>' +
+        '<button type="button" onclick="delLoan(' + x.id + ')">' +
+        (pendDeleteId === x.id ? '⚠️ Confirm Delete?' : '🗑️ Delete') +
+        '</button>' +
+        '</div>';
+
+      $('det').innerHTML = html;
+    }
+
+    function renderPrt() {
+      const x = f(currentDetailId);
+      if (!x) {
+        back();
+        return;
+      }
+
+      const paidMonths = pc(x);
+      const remMonths = x.ten - paidMonths;
+      const totalPayable = x.mon * x.ten;
+
+      $('prt').innerHTML =
+        '<div class="noprint card m"><b>Save as PDF:</b> Tap Share / Print / Export → PDF in your browser or app, then share with ' + esc(x.name) + '. ' +
+        '<button type="button" onclick="show(\'det\')">⬅️ Back</button></div>' +
+        '<h2 style="margin:8px 0">Loan Statement – ' + esc(x.name) + '</h2>' +
+        '<div class="m">Generated: ' + fmt(iso(today())) + (x.mob ? ' · Mobile: ' + esc(x.mob) : '') + ' · Source: ' + esc(x.src) + '</div>' +
+        '<table>' +
+        '<tr><td>Loan Amount</td><td>' + inr(x.amt) + '</td><td>Given Date</td><td>' + fmt(x.given) + '</td></tr>' +
+        '<tr><td>Monthly EMI</td><td>' + inr(x.mon) + '</td><td>Total Months</td><td>' + x.ten + '</td></tr>' +
+        '<tr><td>Total Payable</td><td>' + inr(totalPayable) + '</td><td>Total Interest</td><td>' + inr(totalPayable - x.amt) + '</td></tr>' +
+        '<tr><td>Paid</td><td>' + paidMonths + ' mos (' + inr(x.mon * paidMonths) + ')</td><td>Remaining</td><td><b>' + remMonths + ' mos (' + inr(bal(x)) + ')</b></td></tr>' +
+        '</table>' +
+        '<table>' +
+        '<tr><th>Month</th><th>Due Date</th><th>Amount</th><th>Status</th></tr>' +
+        x.pays.map((p, i) => (
+          '<tr>' +
+          '<td>' + (i + 1) + '</td>' +
+          '<td>' + fmt(addM(x.due, i)) + '</td>' +
+          '<td>' + inr(x.mon) + '</td>' +
+          '<td>' + (p ? 'Paid' + (p !== '1' ? ' (' + fmt(p) + ')' : '') : 'Pending') + '</td>' +
+          '</tr>'
+        )).join('') +
+        '</table>';
+    }
+
+    initTheme();
+    loadItems();
+    calc();
+    render();
+  </script>
+</body>
+</html>

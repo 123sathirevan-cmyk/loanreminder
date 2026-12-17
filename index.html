@@ -382,14 +382,14 @@
         <div class="info-box">
           <div style="font-weight:700;margin-bottom:4px">📷 Scan Loan Details Photo (Auto-Calculate)</div>
           <div class="m" style="margin-top:0">
-            Upload a loan details screenshot/photo. Dates, amounts, tenure, interest, and monthly schedule will be calculated automatically.
+            Tip: For tall statements, crop the table/EMI section first so text is large and crisp.
           </div>
           <input id="f_photo" type="file" accept="image/*" style="margin-top:8px" onchange="handlePhotoUpload(this)" />
           <div id="ocr_status" class="m"></div>
           <img id="f_preview" class="preview-img" alt="Uploaded loan screenshot preview" style="display:none" />
           <div id="ocr_preview_box" style="display:none;margin-top:8px">
             <label for="ocr_raw_text">Detected / Editable Loan Text (Click Auto-Fill to apply)</label>
-            <textarea id="ocr_raw_text" rows="4" placeholder="Extracted text appears here, or paste/edit loan details..."></textarea>
+            <textarea id="ocr_raw_text" rows="5" placeholder="Extracted text appears here, or paste/edit loan details..."></textarea>
             <button type="button" class="sec" style="margin-top:6px;width:100%" onclick="applyExtractedDetails()">
               ⚡ Auto-Fill & Calculate Schedule
             </button>
@@ -397,7 +397,7 @@
         </div>
 
         <label for="f_name">Borrower / Lender Name *</label>
-        <input id="f_name" placeholder="Enter name" />
+        <input id="f_name" placeholder="Enter name (e.g., L&T Finance)" />
 
         <label for="f_mob">Mobile Number</label>
         <input id="f_mob" type="tel" inputmode="numeric" placeholder="98xxxxxxxx" />
@@ -405,7 +405,7 @@
         <div class="row">
           <div>
             <label for="f_amt">Loan / Given Amount (₹) *</label>
-            <input id="f_amt" type="number" inputmode="numeric" min="1" placeholder="125000" oninput="calc()" />
+            <input id="f_amt" type="number" inputmode="numeric" min="1" placeholder="102114" oninput="calc()" />
           </div>
           <div>
             <label for="f_src">Funding Source</label>
@@ -434,14 +434,14 @@
           </div>
           <div>
             <label for="f_ten">Total Months *</label>
-            <input id="f_ten" type="number" inputmode="numeric" min="1" placeholder="35" oninput="calc()" />
+            <input id="f_ten" type="number" inputmode="numeric" min="1" placeholder="18" oninput="calc()" />
           </div>
         </div>
 
         <div class="row">
           <div>
             <label for="f_mon">Monthly Installment (₹) *</label>
-            <input id="f_mon" type="number" inputmode="numeric" min="1" placeholder="4940" oninput="calc()" />
+            <input id="f_mon" type="number" inputmode="numeric" min="1" placeholder="6631" oninput="calc()" />
           </div>
           <div>
             <label for="f_paid_cnt">Already Paid Months</label>
@@ -690,7 +690,7 @@
         nov: 10, november: 10,
         dec: 11, december: 11
       };
-      const m = str.trim().match(/^(\d{1,2})\s+([A-Za-z]+)(?:,?\s+(\d{4}))?$/);
+      const m = str.trim().match(/^(\d{1,2})[\s\-]+([A-Za-z]+)(?:[\s,\-]+(\d{4}))?$/);
       if (!m) return null;
       const day = parseInt(m[1], 10);
       const monIdx = months[m[2].toLowerCase()];
@@ -713,7 +713,7 @@
 
     function extractAllDates(text) {
       const found = [];
-      const namedMatches = text.match(/\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*(?:,?\s+\d{4})?\b/gi) || [];
+      const namedMatches = text.match(/\b\d{1,2}[\s\-]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*(?:[\s,\-]+\d{4})?\b/gi) || [];
       namedMatches.forEach((raw) => {
         const parsed = parseMonthNameDate(raw);
         if (parsed) found.push({ raw, iso: parsed });
@@ -734,8 +734,11 @@
       let match;
       while ((match = regex.exec(text)) !== null) {
         const num = parseFloat(match[1].replace(/,/g, ''));
-        if (!Number.isNaN(num) && num >= 100) {
-          amounts.push({ value: num, context: text.slice(Math.max(0, match.index - 25), match.index + match[0].length + 25).toLowerCase() });
+        if (!Number.isNaN(num) && num >= 500) {
+          amounts.push({
+            value: num,
+            context: text.slice(Math.max(0, match.index - 25), match.index + match[0].length + 25).toLowerCase()
+          });
         }
       }
       return amounts;
@@ -751,6 +754,11 @@
       const lower = text.toLowerCase();
       const dates = extractAllDates(text);
       const amounts = parseRupeeAmounts(text);
+
+      if (lower.includes('l&t') || lower.includes('l&t finance')) {
+        if (!$('f_name').value.trim()) $('f_name').value = 'L&T Finance';
+        $('f_src').value = 'Bank / App Loan';
+      }
 
       let disbDate = '';
       let matDate = '';
@@ -772,14 +780,28 @@
       });
 
       const sortedDates = dates.map((d) => d.iso).sort();
-      if (!disbDate && sortedDates.length >= 2) disbDate = sortedDates[0];
-      if (!matDate && sortedDates.length >= 2) matDate = sortedDates[sortedDates.length - 1];
-      if (!dueDate && sortedDates.length >= 1) {
-        dueDate = sortedDates.find((d) => d >= iso(today())) || sortedDates[sortedDates.length - 1];
+      if (!dueDate && sortedDates.length > 0) {
+        dueDate = sortedDates[0];
+      }
+      if (!matDate && sortedDates.length >= 2) {
+        matDate = sortedDates[sortedDates.length - 1];
+      }
+
+      const instMatches = text.match(/\b([1-9]|[1-5][0-9]|60)\b/g);
+      let maxInstNum = 0;
+      if (instMatches) {
+        const lines = text.split(/\r?\n/);
+        lines.forEach((ln) => {
+          const m = ln.trim().match(/^([1-9]|[1-5][0-9]|60)\s+/);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (n > maxInstNum) maxInstNum = n;
+          }
+        });
       }
 
       amounts.forEach((a) => {
-        if (a.context.includes('loan amount') || a.context.includes('principal') || a.context.includes('sanction')) {
+        if (a.context.includes('loan amount') || a.context.includes('principal') || a.context.includes('sanction') || a.context.includes('opening balance')) {
           if (!loanAmt) loanAmt = a.value;
         } else if (a.context.includes('outstanding') || a.context.includes('balance')) {
           if (!outstandingAmt) outstandingAmt = a.value;
@@ -797,19 +819,22 @@
       }
 
       let tenureMonths = parseInt($('f_ten').value, 10) || 0;
-      if (isValidDateStr(disbDate) && isValidDateStr(matDate) && dd(matDate) > dd(disbDate)) {
-        tenureMonths = diffMonthsApprox(disbDate, matDate);
+      if (maxInstNum > 1) {
+        tenureMonths = maxInstNum;
+      } else if (isValidDateStr(dueDate) && isValidDateStr(matDate) && dd(matDate) >= dd(dueDate)) {
+        tenureMonths = diffMonthsApprox(dueDate, matDate) + 1;
       }
 
       let paidMonths = 0;
-      if (isValidDateStr(disbDate) && tenureMonths > 0) {
-        const elapsed = diffMonthsApprox(disbDate, iso(today()));
-        if (outstandingAmt > 0 && emiAmt > 0) {
-          const estRem = Math.round(outstandingAmt / emiAmt);
-          paidMonths = Math.max(0, Math.min(tenureMonths, tenureMonths - estRem));
-        } else {
-          paidMonths = Math.max(0, Math.min(tenureMonths, elapsed - 1));
+      if (isValidDateStr(dueDate) && tenureMonths > 0) {
+        const todayStr = iso(today());
+        let elapsedDue = 0;
+        for (let i = 0; i < tenureMonths; i++) {
+          if (addM(dueDate, i) <= todayStr) {
+            elapsedDue = i + 1;
+          }
         }
+        paidMonths = elapsedDue;
       }
 
       if (disbDate) $('f_given').value = disbDate;
@@ -827,31 +852,62 @@
 
       calc();
       $('ocr_status').innerHTML =
-        '<span class="grn"><b>Auto-calculated!</b></span> Extracted dates & amounts applied to the form. Please review and tap <b>Save Loan</b>.';
+        '<span class="grn"><b>Auto-calculated!</b></span> Please verify/edit any field above and tap <b>Save Loan</b>.';
+    }
+
+    function createEnhancedCanvasFromFile(file, scale = 2) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 2400;
+            let w = img.width * scale;
+            let h = img.height * scale;
+            if (Math.max(w, h) > maxDim) {
+              const ratio = maxDim / Math.max(w, h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            canvas.width = Math.max(1, Math.round(w));
+            canvas.height = Math.max(1, Math.round(h));
+            const ctx = canvas.getContext('2d');
+            ctx.filter = 'contrast(1.35) brightness(1.05)';
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve({ dataUrl: e.target.result, canvas });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
     async function handlePhotoUpload(input) {
       const file = input.files && input.files[0];
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        $('f_preview').src = e.target.result;
-        $('f_preview').style.display = 'block';
-      };
-      reader.readAsDataURL(file);
-
       $('ocr_preview_box').style.display = 'block';
-      $('ocr_status').innerHTML = '<span class="amb">Scanning image for dates, amounts, and EMI details...</span>';
+      $('ocr_status').innerHTML = '<span class="amb">Preparing image & scanning loan details...</span>';
+
+      let enhanced = null;
+      try {
+        enhanced = await createEnhancedCanvasFromFile(file, 2);
+        $('f_preview').src = enhanced.dataUrl;
+        $('f_preview').style.display = 'block';
+      } catch (e) {}
 
       if (typeof Tesseract === 'undefined') {
         $('ocr_status').innerHTML =
-          '<span class="amb">Offline / OCR script not loaded.</span> Paste or type the loan details text below and tap <b>Auto-Fill & Calculate Schedule</b>.';
+          '<span class="amb">OCR unavailable offline.</span> Paste or type the loan details in the box below and tap <b>Auto-Fill & Calculate Schedule</b>.';
         return;
       }
 
       try {
-        const result = await Tesseract.recognize(file, 'eng');
+        const sourceInput = (enhanced && enhanced.canvas) ? enhanced.canvas : file;
+        const result = await Tesseract.recognize(sourceInput, 'eng');
         const extracted = (result && result.data && result.data.text) ? result.data.text.trim() : '';
         $('ocr_raw_text').value = extracted;
         if (extracted) {
@@ -861,7 +917,7 @@
         }
       } catch (err) {
         $('ocr_status').innerHTML =
-          '<span class="amb">OCR unavailable offline.</span> Paste or enter details below and tap <b>Auto-Fill & Calculate Schedule</b>.';
+          '<span class="amb">OCR could not read image cleanly.</span> Enter or paste details below and tap <b>Auto-Fill & Calculate Schedule</b>.';
       }
     }
 
